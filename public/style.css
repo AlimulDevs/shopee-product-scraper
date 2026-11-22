@@ -52,3 +52,17 @@ button.attention { animation: pulse 1.2s ease-in-out 3; }
 }
 .price { font-size: 22px; font-weight: 700; }
 a { color: var(--accent); }
+.result-grid { display: grid; grid-template-columns: minmax(180px, 240px) 1fr; gap: 20px; }
+.media { margin: 0; }
+.facts { margin: 0; display: grid; grid-template-columns: 84px 1fr; gap: 8px 12px; align-content: start; }
+.facts dt { color: var(--muted); font-size: 13px; padding-top: 3px; }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.thumbs:empty { display: none; }
+.json-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.json-head h2 { margin: 0; font-size: 16px; }
+.json-output {
+  margin: 12px 0 0; padding: 12px; max-height: 360px; overflow: auto;
+  background: #f6f7f9; border: 1px solid var(--border); border-radius: 8px;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre;
+}
+@media (max-width: 600px) { .result-grid { grid-template-columns: 1fr; } }

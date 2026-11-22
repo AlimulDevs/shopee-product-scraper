@@ -19,7 +19,11 @@ const els = {
   name: $('productName'),
   price: $('productPrice'),
   category: $('productCategory'),
+  imageCount: $('productImageCount'),
   link: $('productLink'),
+  jsonPanel: $('jsonPanel'),
+  jsonOutput: $('jsonOutput'),
+  copyJson: $('copyJsonBtn'),
 };
 
 async function refreshSession() {
@@ -61,12 +65,27 @@ function renderProduct(p) {
   els.name.textContent = p.name || '(tanpa nama)';
   els.price.textContent = p.priceText || (p.price != null ? String(p.price) : 'Harga tidak tersedia');
   const cats = Array.isArray(p.category) ? p.category : [];
-  els.category.textContent = cats.length ? cats.join(' > ') : '';
-  els.link.href = p.url || '#';
+  els.category.textContent = cats.length ? cats.join(' > ') : 'Kategori tidak tersedia';
 
   const images = Array.isArray(p.images) ? p.images : [];
-  els.mainImage.src = images[0] || '';
-  els.mainImage.alt = p.name || 'Foto produk';
+  if (images[0]) {
+    els.mainImage.src = images[0];
+    els.mainImage.alt = p.name || 'Foto produk';
+    els.mainImage.hidden = false;
+  } else {
+    els.mainImage.removeAttribute('src');
+    els.mainImage.alt = '';
+    els.mainImage.hidden = true;
+  }
+  els.imageCount.textContent = `${images.length} gambar`;
+
+  if (p.url) {
+    els.link.href = p.url;
+    els.link.hidden = false;
+  } else {
+    els.link.href = '#';
+    els.link.hidden = true;
+  }
 
   els.thumbs.replaceChildren(
     ...images.slice(1, 5).map((src) => {
@@ -76,10 +95,18 @@ function renderProduct(p) {
       img.loading = 'lazy';
       img.addEventListener('click', () => {
         els.mainImage.src = src;
+        els.mainImage.hidden = false;
       });
       return img;
     })
   );
+}
+
+function renderJson(data) {
+  els.jsonOutput.textContent = JSON.stringify(data, null, 2);
+  els.jsonPanel.hidden = false;
+  els.copyJson.disabled = false;
+  els.copyJson.textContent = 'Salin';
 }
 
 async function login() {
@@ -103,6 +130,7 @@ async function submit(event) {
 
   clearError();
   els.result.hidden = true;
+  els.jsonPanel.hidden = true;
   els.loading.textContent = 'Mengambil data…';
   els.loading.hidden = false;
   els.login.disabled = true;
@@ -121,13 +149,16 @@ async function submit(event) {
       body: JSON.stringify({ url }),
     });
     const data = await res.json();
+    renderJson(data);
     if (res.ok && data.ok) {
       renderProduct(data.product);
     } else {
       showError(data.code, data.message);
     }
   } catch {
-    showError('UNKNOWN', 'Gagal menghubungi server.');
+    const errData = { ok: false, code: 'UNKNOWN', message: 'Gagal menghubungi server.' };
+    renderJson(errData);
+    showError(errData.code, errData.message);
   } finally {
     clearTimeout(slowTimer);
     els.loading.textContent = 'Mengambil data…';
@@ -141,6 +172,22 @@ async function submit(event) {
 
 els.login.addEventListener('click', login);
 els.form.addEventListener('submit', submit);
+
+els.copyJson.addEventListener('click', async () => {
+  const text = els.jsonOutput.textContent;
+  if (!text) return;
+  let label;
+  try {
+    await navigator.clipboard.writeText(text);
+    label = 'Tersalin';
+  } catch {
+    label = 'Gagal menyalin';
+  }
+  els.copyJson.textContent = label;
+  setTimeout(() => {
+    els.copyJson.textContent = 'Salin';
+  }, 1500);
+});
 
 refreshSession();
 setInterval(refreshSession, 2000);

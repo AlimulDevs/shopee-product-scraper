@@ -47,13 +47,32 @@
         <p id="errorMessage"></p>
       </section>
 
-      <section id="result" class="card" hidden>
-        <img id="mainImage" class="main-image" alt="" />
-        <div id="thumbs" class="thumbs"></div>
-        <h2 id="productName"></h2>
-        <p id="productPrice" class="price"></p>
-        <p id="productCategory" class="muted category"></p>
+      <section id="result" class="card result-card" hidden>
+        <div class="result-grid">
+          <figure class="media">
+            <img id="mainImage" class="main-image" alt="" />
+            <div id="thumbs" class="thumbs"></div>
+          </figure>
+          <dl class="facts">
+            <dt>Nama</dt>
+            <dd id="productName"></dd>
+            <dt>Harga</dt>
+            <dd id="productPrice" class="price"></dd>
+            <dt>Kategori</dt>
+            <dd id="productCategory" class="muted category"></dd>
+            <dt>Gambar</dt>
+            <dd id="productImageCount" class="muted"></dd>
+          </dl>
+        </div>
         <a id="productLink" href="#" target="_blank" rel="noopener">Buka di Shopee</a>
+      </section>
+
+      <section id="jsonPanel" class="card json-panel" hidden>
+        <div class="json-head">
+          <h2>Response JSON</h2>
+          <button id="copyJsonBtn" type="button" class="secondary" disabled>Salin</button>
+        </div>
+        <pre id="jsonOutput" class="json-output"></pre>
       </section>
     </main>
     <script src="/app.js" defer></script>
